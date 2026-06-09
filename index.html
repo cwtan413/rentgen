@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            max-width: 500px;
+            width: 100%;
+        }
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .output-box {
+            background: #fcfcfc;
+            border: 1px dashed #cbd5e1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            white-space: pre-line;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+        .copy-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #2980b9;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .row > div {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Rental Calculator Generator</h2>
+    
+    <div class="form-group">
+        <label>First Month Rental (RM)</label>
+        <input type="number" id="rental" value="700" oninput="calculate()">
+    </div>
+    
+    <div class="form-group">
+        <label>Security Deposit (Months)</label>
+        <select id="depositMultiplier" onchange="calculate()">
+            <option value="1">1 Month</option>
+            <option value="1.5" selected>1.5 Months</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Access Card Deposit (RM) <span style="font-weight: normal; color: #7f8c8d;">(Leave blank to hide)</span></label>
+        <input type="number" id="cardDeposit" value="50" placeholder="e.g. 50" oninput="calculate()">
+    </div>
+    
+    <div class="form-group">
+        <label>Admin Fee (RM)</label>
+        <input type="number" id="adminFee" value="330" oninput="calculate()">
+    </div>
+
+    <div class="form-group">
+        <label>Contract Duration (Months)</label>
+        <input type="number" id="contract" value="12" oninput="calculate()">
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+    <div class="form-group">
+        <label>Section 1: Move-out Deduction</label>
+        <div class="row">
+            <div>
+                <select id="deductionOpt" onchange="calculate()">
+                    <option value="yes">Include Sentence</option>
+                    <option value="no">Hide/Disappear</option>
+                </select>
+            </div>
+            <div>
+                <input type="number" id="deductionVal" value="200" placeholder="Amount" oninput="calculate()">
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Section 2: Management Office Access Card</label>
+        <div class="row">
+            <div>
+                <select id="cardOpt" onchange="calculate()">
+                    <option value="yes_hide_total">Include (Pay at Management)</option>
+                    <option value="no">Hide/Disappear</option>
+                </select>
+            </div>
+            <div>
+                <input type="number" id="cardVal" value="60" placeholder="Amount" oninput="calculate()">
+            </div>
+        </div>
+    </div>
+
+    <h3>Generated Text Preview:</h3>
+    <div class="output-box" id="output"></div>
+    
+    <button class="copy-btn" onclick="copyText()">Copy Text</button>
+</div>
+
+<script>
+function calculate() {
+    // Get basic values
+    let rental = parseFloat(document.getElementById('rental').value) || 0;
+    let multiplier = parseFloat(document.getElementById('depositMultiplier').value) || 0;
+    let cardDeposit = parseFloat(document.getElementById('cardDeposit').value) || 0;
+    let adminFee = parseFloat(document.getElementById('adminFee').value) || 0;
+    let contract = document.getElementById('contract').value || 0;
+    
+    let deposit = rental * multiplier;
+    
+    // Total calculation
+    let total = rental + deposit + cardDeposit + adminFee;
+
+    // Build the Top Breakdown Section dynamically (Changed 'Room' to 'Room Deposit')
+    let outputText = `Room Deposit \n\n`;
+    outputText += `First month rental ${rental}\n`;
+    outputText += `${multiplier} months security deposit ${deposit}\n`;
+    
+    // Conditional logic for Access Card Deposit sentence
+    if (cardDeposit > 0) {
+        outputText += `Access card deposit ${cardDeposit}\n`;
+    }
+    
+    outputText += `Admin fee ${adminFee}\n`;
+    outputText += `Total ${total}\n\n`;
+    outputText += `${contract} months contract\n\n`;
+
+    // Bottom Section 1 Logic (Deduction)
+    let deductionOpt = document.getElementById('deductionOpt').value;
+    let deductionVal = parseFloat(document.getElementById('deductionVal').value) || 0;
+    let deductionText = "";
+    
+    if (deductionOpt === "yes" && deductionVal > 0) {
+        deductionText = `• Room cleaning + AC cleaning fee total RM${deductionVal} will be deducted from deposit upon move out\n`;
+    }
+
+    // Bottom Section 2 Logic (Management Card Info)
+    let cardOpt = document.getElementById('cardOpt').value;
+    let cardVal = parseFloat(document.getElementById('cardVal').value) || 0;
+    let cardText = "";
+
+    if (cardOpt !== "no" && cardVal > 0) {
+        cardText = `• Access card apply at management office RM${cardVal}\n`;
+    }
+    
+    // Append conditional bottom sections if they exist
+    if (deductionText || cardText) {
+        outputText += deductionText + cardText;
+    }
+
+    document.getElementById('output').innerText = outputText;
+}
+
+function copyText() {
+    let text = document.getElementById('output').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Copied to clipboard!");
+    });
+}
+
+// Run initially on load
+calculate();
+</script>
+
+</body>
+</html>
